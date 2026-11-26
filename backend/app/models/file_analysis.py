@@ -5,6 +5,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Integer,
+    JSON,
     String,
 )
 from sqlalchemy.sql import func
@@ -37,6 +38,8 @@ class FileAnalysis(Base):
         nullable=False,
         default="pending",
     )
+
+    analysis_result = Column(JSON, nullable=True)
 
     uploaded_at = Column(
         DateTime(timezone=True),
