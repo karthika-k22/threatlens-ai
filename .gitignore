@@ -6,7 +6,7 @@ __pycache__/
 .venv/
 venv/
 
-# Environment variables
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
@@ -18,6 +18,9 @@ venv/
 # Uploaded files and malware samples
 uploads/
 samples/
+data/uploads/
+data/reports/
+data/datasets/
 *.exe
 *.dll
 *.bin
