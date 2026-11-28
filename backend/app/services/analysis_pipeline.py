@@ -41,5 +41,6 @@ def analyze_file(file_path: str) -> dict:
         "indicators": {
             "urls": string_result.get("urls", []),
             "ip_addresses": string_result.get("ip_addresses", []),
+            "ip_details": string_result.get("ip_details", []),
         },
     }
