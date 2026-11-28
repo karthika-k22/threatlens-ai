@@ -1,0 +1,1 @@
+Example: powershell.exe -encodedcommand TEST_ONLY
