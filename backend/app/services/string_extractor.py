@@ -26,14 +26,45 @@ IP_PATTERN = re.compile(
 )
 
 
+def get_ip_classification(candidate: str) -> dict:
+    """Return network-scope properties for a valid IPv4 address."""
+
+    try:
+        address = ipaddress.IPv4Address(candidate)
+    except ipaddress.AddressValueError:
+        return {
+            "valid": False,
+            "classification": "invalid",
+        }
+
+    if address.is_loopback:
+        classification = "loopback"
+    elif address.is_link_local:
+        classification = "link_local"
+    elif address.is_private:
+        classification = "private"
+    elif address.is_reserved:
+        classification = "reserved"
+    elif address.is_global:
+        classification = "global"
+    else:
+        classification = "special_use"
+
+    return {
+        "valid": True,
+        "classification": classification,
+        "is_private": address.is_private,
+        "is_global": address.is_global,
+        "is_loopback": address.is_loopback,
+        "is_reserved": address.is_reserved,
+        "is_link_local": address.is_link_local,
+    }
+
+
 def is_valid_ipv4(candidate: str) -> bool:
     """Check whether a candidate is syntactically valid IPv4."""
 
-    try:
-        ipaddress.IPv4Address(candidate)
-        return True
-    except ipaddress.AddressValueError:
-        return False
+    return get_ip_classification(candidate)["valid"]
 
 
 def extract_strings(file_path: str) -> dict:
@@ -92,6 +123,21 @@ def extract_strings(file_path: str) -> dict:
             if is_valid_ipv4(candidate)
         })
 
+        ip_details = []
+
+        for candidate in ip_addresses:
+            contexts = [
+                value
+                for value in strings
+                if candidate in value
+            ]
+
+            ip_details.append({
+                "ip": candidate,
+                **get_ip_classification(candidate),
+                "contexts": contexts[:5],
+            })
+
         return {
             "success": True,
             "filename": path.name,
@@ -102,6 +148,7 @@ def extract_strings(file_path: str) -> dict:
             "strings": strings,
             "urls": urls,
             "ip_addresses": ip_addresses,
+            "ip_details": ip_details,
         }
 
     except OSError as exc:
