@@ -1,4 +1,5 @@
 
+import ipaddress
 import re
 from pathlib import Path
 
@@ -21,9 +22,18 @@ URL_PATTERN = re.compile(
 )
 
 IP_PATTERN = re.compile(
-    r"\b(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)"
-    r"(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}\b"
+    r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])"
 )
+
+
+def is_valid_ipv4(candidate: str) -> bool:
+    """Check whether a candidate is syntactically valid IPv4."""
+
+    try:
+        ipaddress.IPv4Address(candidate)
+        return True
+    except ipaddress.AddressValueError:
+        return False
 
 
 def extract_strings(file_path: str) -> dict:
@@ -76,9 +86,10 @@ def extract_strings(file_path: str) -> dict:
         })
 
         ip_addresses = sorted({
-            match
+            candidate
             for value in strings
-            for match in IP_PATTERN.findall(value)
+            for candidate in IP_PATTERN.findall(value)
+            if is_valid_ipv4(candidate)
         })
 
         return {
