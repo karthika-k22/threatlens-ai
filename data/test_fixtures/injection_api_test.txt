@@ -1,0 +1,3 @@
+VirtualAllocEx
+WriteProcessMemory
+CreateRemoteThread
