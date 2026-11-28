@@ -25,6 +25,13 @@ IP_PATTERN = re.compile(
     r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])"
 )
 
+VERSION_CONTEXT_PATTERN = re.compile(
+    r'\b(?:version|productversion|fileversion|'
+    r'assemblyversion)\s*=\s*["\']?'
+    r'\s*$',
+    re.IGNORECASE,
+)
+
 
 def get_ip_classification(candidate: str) -> dict:
     """Return network-scope properties for a valid IPv4 address."""
@@ -65,6 +72,36 @@ def is_valid_ipv4(candidate: str) -> bool:
     """Check whether a candidate is syntactically valid IPv4."""
 
     return get_ip_classification(candidate)["valid"]
+
+
+def classify_ip_context(candidate: str, contexts: list[str]) -> dict:
+    """Identify likely version values without discarding IP candidates."""
+
+    version_contexts = []
+
+    for value in contexts:
+        for match in IP_PATTERN.finditer(value):
+            if match.group() != candidate:
+                continue
+
+            prefix = value[:match.start()]
+
+            if VERSION_CONTEXT_PATTERN.search(prefix):
+                version_contexts.append(value)
+                break
+
+    if version_contexts:
+        return {
+            "context_type": "version_value",
+            "is_likely_network_indicator": False,
+            "context_confidence": "high",
+        }
+
+    return {
+        "context_type": "unclassified",
+        "is_likely_network_indicator": None,
+        "context_confidence": "low",
+    }
 
 
 def extract_strings(file_path: str) -> dict:
@@ -135,6 +172,7 @@ def extract_strings(file_path: str) -> dict:
             ip_details.append({
                 "ip": candidate,
                 **get_ip_classification(candidate),
+                **classify_ip_context(candidate, contexts),
                 "contexts": contexts[:5],
             })
 
