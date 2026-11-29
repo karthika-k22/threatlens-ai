@@ -61,6 +61,8 @@ async def upload_file(
 
         pe_result = analysis_result.get("pe_analysis", {})
         string_result = analysis_result.get("string_analysis", {})
+        yara_result = analysis_result.get("yara_analysis", {})
+        ml_result = analysis_result.get("ml_analysis", {})
 
         return {
             "message": "File uploaded and processed.",
@@ -90,6 +92,8 @@ async def upload_file(
                 "indicators": analysis_result.get(
                     "indicators", {}
                 ),
+                "yara_analysis": yara_result,
+                "ml_analysis": ml_result,
             },
         }
 

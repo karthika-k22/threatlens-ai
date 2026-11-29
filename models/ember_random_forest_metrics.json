@@ -1,0 +1,49 @@
+{
+    "model": "RandomForestClassifier",
+    "dataset": "EMBER2018 v2",
+    "training_samples": 100000,
+    "test_samples": 200000,
+    "features": 2381,
+    "accuracy": 0.927175,
+    "precision": 0.9193128834355828,
+    "recall": 0.93655,
+    "f1_score": 0.9278513931888545,
+    "roc_auc": 0.98011024725,
+    "confusion_matrix": [
+        [
+            91780,
+            8220
+        ],
+        [
+            6345,
+            93655
+        ]
+    ],
+    "classification_report": {
+        "benign": {
+            "precision": 0.9353375796178344,
+            "recall": 0.9178,
+            "f1-score": 0.9264858044164038,
+            "support": 100000.0
+        },
+        "malicious": {
+            "precision": 0.9193128834355828,
+            "recall": 0.93655,
+            "f1-score": 0.9278513931888545,
+            "support": 100000.0
+        },
+        "accuracy": 0.927175,
+        "macro avg": {
+            "precision": 0.9273252315267086,
+            "recall": 0.927175,
+            "f1-score": 0.9271685988026291,
+            "support": 200000.0
+        },
+        "weighted avg": {
+            "precision": 0.9273252315267085,
+            "recall": 0.927175,
+            "f1-score": 0.9271685988026291,
+            "support": 200000.0
+        }
+    }
+}

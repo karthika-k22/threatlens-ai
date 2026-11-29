@@ -1,16 +1,19 @@
+"""Combined static malware analysis pipeline."""
 
 from pathlib import Path
 
 from app.services.pe_analyzer import analyze_pe_file
 from app.services.string_extractor import extract_strings
 from app.services.yara_analyzer import analyze_yara
+from app.ml.predictor import predict_bytes
 
 
 def analyze_file(file_path: str) -> dict:
     """
-    Combine static PE analysis, string extraction,
-    and YARA rule scanning.
+    Combine PE analysis, string extraction, YARA scanning,
+    and EMBER machine-learning prediction.
 
+    Uploaded files are read for static analysis only.
     No uploaded file is executed.
     """
 
@@ -26,6 +29,37 @@ def analyze_file(file_path: str) -> dict:
     string_result = extract_strings(str(path))
     yara_result = analyze_yara(str(path))
 
+    ml_result = {
+        "success": False,
+        "error": "ML prediction was not performed.",
+    }
+
+    try:
+        if pe_result.get("is_valid_pe", False):
+            with path.open("rb") as file:
+                file_bytes = file.read(50 * 1024 * 1024 + 1)
+
+            if len(file_bytes) > 50 * 1024 * 1024:
+                raise ValueError(
+                    "File exceeds the 50 MB ML analysis limit."
+                )
+
+            ml_result = {
+                "success": True,
+                **predict_bytes(file_bytes),
+            }
+        else:
+            ml_result = {
+                "success": False,
+                "error": "ML prediction requires a valid PE file.",
+            }
+
+    except Exception as exc:
+        ml_result = {
+            "success": False,
+            "error": str(exc),
+        }
+
     if not string_result.get("success"):
         return {
             "success": False,
@@ -33,6 +67,7 @@ def analyze_file(file_path: str) -> dict:
             "pe_analysis": pe_result,
             "string_analysis": string_result,
             "yara_analysis": yara_result,
+            "ml_analysis": ml_result,
         }
 
     return {
@@ -43,6 +78,7 @@ def analyze_file(file_path: str) -> dict:
         "pe_analysis": pe_result,
         "string_analysis": string_result,
         "yara_analysis": yara_result,
+        "ml_analysis": ml_result,
         "indicators": {
             "urls": string_result.get("urls", []),
             "ip_addresses": string_result.get("ip_addresses", []),

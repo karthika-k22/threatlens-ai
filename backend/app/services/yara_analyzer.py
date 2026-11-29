@@ -45,6 +45,7 @@ def analyze_yara(file_path: str) -> dict:
         if not rule_files:
             return {
                 "success": True,
+                "rule_files_loaded": 0,
                 "rules_loaded": 0,
                 "matches": [],
                 "match_count": 0,
@@ -89,7 +90,8 @@ def analyze_yara(file_path: str) -> dict:
 
         return {
             "success": True,
-            "rules_loaded": len(rule_files),
+            "rule_files_loaded": len(rule_files),
+            "rules_loaded": sum(1 for _ in rules),
             "matches": matches,
             "match_count": len(matches),
         }

@@ -43,3 +43,16 @@ htmlcov/
 # OS
 .DS_Store
 Thumbs.db
+
+# Machine learning datasets, processed features and local references
+data/ml/
+
+# Trained model artifacts
+models/*.joblib
+models/*.pkl
+models/*.pickle
+models/*.onnx
+models/*.pt
+models/*.pth
+models/*.h5
+models/*.keras
