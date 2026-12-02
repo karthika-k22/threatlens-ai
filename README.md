@@ -1,7 +1,6 @@
 
 
-\# ThreatLens AI
-
+\# Malware Detection
 
 
 AI-Powered Malware Classification and Cybersecurity Threat Intelligence Platform.
@@ -12,7 +11,7 @@ AI-Powered Malware Classification and Cybersecurity Threat Intelligence Platform
 
 
 
-ThreatLens AI is a cybersecurity platform designed to analyze suspicious files, identify potential malware, classify threats using machine learning, and generate security intelligence reports.
+Malware Detection is a cybersecurity platform designed to analyze suspicious files, identify potential malware, classify threats using machine learning, and generate security intelligence reports.
 
 
 
